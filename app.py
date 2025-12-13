@@ -108,7 +108,7 @@ def search_papers(
 
 
 def main():
-    st.title("\U0001f52c Drug Discovery Literature Intelligence")
+    st.title("\U0001f52c Literature Intelligence Tool")
     st.markdown("Track, index, and analyze scientific papers from PubMed and bioRxiv")
 
     pubmed_client, biorxiv_client, embedder, storage = initialize_components()
