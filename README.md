@@ -2,6 +2,8 @@
 
 Track, index, and analyze scientific papers from PubMed and bioRxiv for specific drug targets, compounds, or therapeutic areas.
 
+![process](https://github.com/pritampanda15/Literature-Intelligence/blob/main/Literature_Intelligence.png)
+
 ## Features
 
 - **Multi-source ingestion**: PubMed and bioRxiv APIs
