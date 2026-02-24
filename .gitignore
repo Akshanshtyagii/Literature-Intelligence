@@ -32,3 +32,6 @@ Thumbs.db
 models/
 .cache/
 .claude/
+
+# Local virtualenv created by common Python workflows
+.venv/
