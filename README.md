@@ -2,7 +2,7 @@
 
 Track, index, and semantically search scientific papers from PubMed and bioRxiv for specific targets/compounds/therapeutic areas.
 
-This repository now contains:
+This repository contains:
 - **Original Streamlit app**: `app.py`
 - **Production backend inference service**: FastAPI in [`backend/`](backend/)
 - **React frontend UI**: Vite + React in [`frontend/`](frontend/)
@@ -101,7 +101,7 @@ cp .env.example .env
 ```
 
 Backend env vars used:
-- **`PUBMED_EMAIL`**: Required by NCBI Entrez
+- **`PUBMED_EMAIL`**: 
 - **`PUBMED_API_KEY`**: Optional (higher PubMed rate limits)
 - **`VERIFY_SSL`**: `true|false` (use `false` behind certain corp proxies)
 - **`CHROMA_PERSIST_DIR`**: Where ChromaDB persists (default `./chroma_db`)
@@ -185,58 +185,3 @@ Backend logs are emitted to stdout (container-friendly) and include:
 
 Sensitive request/response bodies are not logged.
 
-## Cloud VM Deployment (Docker, no Kubernetes)
-
-These steps work on any Linux VM (AWS EC2 / Azure VM / GCP Compute Engine).
-
-### 1) Provision VM
-- Ubuntu 22.04+ recommended
-- At least **2 vCPU / 4–8GB RAM** (embedding model can be heavy)
-- Allocate sufficient disk (model caches can be >1GB)
-
-### 2) Open firewall / security group ports
-- **22**: SSH
-- **8000**: Backend API (or only allow from your frontend/reverse proxy)
-- **3000**: Frontend UI (or use 80/443 if you add a reverse proxy)
-
-### 3) Install Docker on the VM
-```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl gnupg
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER
-newgrp docker
-```
-
-### 4) Deploy the app
-```bash
-git clone https://github.com/pritampanda15/Literature-Intelligence.git
-cd Literature-Intelligence
-cp .env.example .env
-nano .env   # set PUBMED_EMAIL, optional PUBMED_API_KEY, etc.
-
-docker compose up -d --build
-```
-
-### 5) Make frontend call the backend on the VM
-Update `docker-compose.yml` (or run the frontend container) with:
-```bash
-API_BASE_URL=http://<vm-public-ip>:8000
-```
-
-### 6) Verify
-- `http://<vm-public-ip>:8000/api/v1/health`
-- `http://<vm-public-ip>:3000`
-
-## Assumptions & Limitations
-- The first start can be slow due to **model download** (sentence-transformers cache).
-- ChromaDB persistence is local to the VM unless you mount a volume or use attached storage.
-- This deployment is single-node (no autoscaling, no load balancing described).
-- PubMed/bioRxiv ingestion requires outbound internet access.
-
-## Original Streamlit App
-The original UI still works:
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
